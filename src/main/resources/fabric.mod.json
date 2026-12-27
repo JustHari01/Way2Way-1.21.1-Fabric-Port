@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "way2wayfabric_unofficial",
+  "version": "${version}",
+  "name": "Way2Way (UNOFFICIAL)",
+  "description": "Unofficial Fabric 1.21.1 port of Way2Way, syncing discovered Waystones into Xaero's Minimap waypoints.",
+  "authors": [
+    {
+      "name": "lack (original author)",
+      "contact": {
+        "email": "i.am@jimramsay.com",
+        "homepage": "https://modrinth.com/user/lack"
+      }
+    }
+  ],
+  "contributors": [
+    "ja2ui0",
+    "JustHari01 (1.21.1 port)"
+  ],
+  "contact": {
+    "homepage": "https://github.com/JustHari01/Way2Way-1.21.1-Fabric-Port",
+    "issues": "https://github.com/JustHari01/Way2Way-1.21.1-Fabric-Port/issues",
+    "sources": "https://github.com/JustHari01/Way2Way-1.21.1-Fabric-Port"
+  },
+  "license": "MIT",
+  "icon": "assets/way2wayfabric/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "main": [
+      {
+        "adapter": "kotlin",
+        "value": "com.jimramsay.way2wayfabric.Way2WayFabric"
+      }
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${fabricloader}",
+    "fabric-api": ">=${fabric_api}",
+    "fabric-language-kotlin": ">=${fabric_language_kotlin}",
+    "minecraft": "=${minecraft}",
+    "java": ">=${java}"
+  },
+  "suggests": {
+    "xaerominimap": ">=${xaero_minimap}",
+    "xaerofairplay": ">=${xaero_fairplay}",
+    "waystones": ">=${waystones}",
+    "fwaystones": ">=${fwaystones}"
+  }
+}

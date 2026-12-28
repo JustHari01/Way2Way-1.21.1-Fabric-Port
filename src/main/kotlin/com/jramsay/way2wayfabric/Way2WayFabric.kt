@@ -1,6 +1,7 @@
 package com.jimramsay.way2wayfabric
 
 import net.fabricmc.api.ModInitializer
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.util.math.BlockPos
 import org.slf4j.LoggerFactory
@@ -11,8 +12,6 @@ import xaero.common.minimap.waypoints.WaypointsManager
 import xaero.hud.minimap.waypoint.WaypointColor
 import xaero.minimap.XaeroMinimap
 import java.util.LinkedList
-import java.util.Timer
-import kotlin.concurrent.schedule
 
 val logger = LoggerFactory.getLogger("Way2WayFabric")
 
@@ -130,71 +129,40 @@ fun WaypointSet.updateWaypoint(
 
 class MapWatcher {
     private val deferred = LinkedList<(WaypointsManager) -> Unit>()
-    private var running = false
-    private var count = 0
+    private var waitingTicks = 0
 
     @Synchronized
     fun whenReady(fn: (WaypointsManager) -> Unit) {
-        val mgr = mgrIfReady()
-        if (mgr == null || deferred.isNotEmpty()) {
-            defer(fn)
-            return
-        }
-        logger.debug("Running immediately")
-        fn(mgr)
-    }
-
-    fun mgrIfReady(): WaypointsManager? {
-        val mgr = XaeroMinimapSession.getCurrentSession()?.waypointsManager
-        if (mgr?.currentWorld == null) {
-            return null
-        }
-        return mgr
-    }
-
-    @Synchronized
-    private fun defer(fn: (WaypointsManager) -> Unit) {
-        if (givenUp()) return
-        logger.debug("Deferring $fn")
         deferred.add(fn)
-        logger.info("Deferred ${deferred.size} waypoint events so far")
-        recheckMapReady()
     }
 
-    fun givenUp(): Boolean {
-        return count > 24
+    private fun managerIfReady(): WaypointsManager? {
+        val manager = XaeroMinimapSession.getCurrentSession()?.waypointsManager
+        return if (manager?.currentWorld == null) null else manager
     }
 
-    @Synchronized
-    fun recheckMapReady() {
-        val mgr = mgrIfReady()
-        if (mgr == null) {
-            if (givenUp()) {
-                logger.warn(
-                    "Waypoint manager is not ready after $count attempts. Giving up and discarding ${deferred.size} deferred events",
-                )
-                running = false
-                return
+    fun tick() {
+        val manager = managerIfReady()
+        val work =
+            synchronized(this) {
+                if (deferred.isEmpty()) {
+                    waitingTicks = 0
+                    return
+                }
+                if (manager == null) {
+                    if (++waitingTicks > 250) {
+                        logger.warn("Discarding ${deferred.size} waypoint events after waiting for the map manager")
+                        deferred.clear()
+                        waitingTicks = 0
+                    }
+                    return
+                }
+                val ready = deferred.toList()
+                deferred.clear()
+                waitingTicks = 0
+                ready
             }
-            if (!running) {
-                logger.info("Defering waystone events until the waypoint manager is ready")
-            } else {
-                logger.debug("Setting deferred event timer ($count)")
-            }
-            running = true
-            count++
-            Timer("Deferred Events", false).schedule(500) {
-                recheckMapReady()
-            }
-            return
-        }
-        logger.info("Waypoint manager is ready. Running ${deferred.size} deferred events")
-        deferred.forEach {
-            it(mgr)
-        }
-        deferred.clear()
-        count = 0
-        running = false
+        work.forEach { it(requireNotNull(manager)) }
     }
 }
 
@@ -218,6 +186,7 @@ object Way2WayFabric : ModInitializer, IWay2WayHandler {
     }
 
     override fun onInitialize() {
+        ClientTickEvents.END_CLIENT_TICK.register { mapWatcher.tick() }
         var providers = LinkedList<IWaystoneProvider>()
         ensureCompatibleMap()
         if (BlayWaystones.isPresent) {

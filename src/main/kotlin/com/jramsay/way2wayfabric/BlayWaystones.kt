@@ -3,10 +3,10 @@ package com.jimramsay.way2wayfabric
 import net.blay09.mods.balm.api.Balm
 import net.blay09.mods.waystones.Waystones
 import net.blay09.mods.waystones.api.Waystone
-import net.blay09.mods.waystones.api.event.WaystonesListReceivedEvent
 import net.blay09.mods.waystones.api.event.WaystoneRemoveReceivedEvent
 import net.blay09.mods.waystones.api.event.WaystoneRemovedEvent
 import net.blay09.mods.waystones.api.event.WaystoneUpdateReceivedEvent
+import net.blay09.mods.waystones.api.event.WaystonesListReceivedEvent
 import net.fabricmc.loader.api.FabricLoader
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -35,7 +35,7 @@ object BlayWaystones : IWaystoneProvider {
         Balm.getEvents().onEvent(WaystoneUpdateReceivedEvent::class.java, { event ->
             val waystone = event.waystone
             knownByType.computeIfAbsent(waystone.waystoneType.toString()) { ConcurrentHashMap() }[
-                waystone.waystoneUid
+                waystone.waystoneUid,
             ] = waystone.generic(modIdx)
             handler.syncWaystone(waystone.generic(modIdx))
         })

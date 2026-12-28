@@ -8,18 +8,19 @@ base {
 }
 version = project.extra["mod_version"] as String
 group = project.extra["maven_group"] as String
-val resourceProperties = mapOf(
-    "version" to project.extra["mod_version"] as String,
-    "fabricloader" to project.extra["loader_version"] as String,
-    "fabric_api" to project.extra["fabric_version"] as String,
-    "fabric_language_kotlin" to project.extra["fabric_language_kotlin_version"] as String,
-    "minecraft" to project.extra["minecraft_version"] as String,
-    "java" to project.extra["java_version"] as String,
-    "xaero_minimap" to project.extra["xaero_minimap_version"] as String,
-    "xaero_fairplay" to project.extra["xaero_fairplay_version"] as String,
-    "waystones" to project.extra["waystones_version"] as String,
-    "fwaystones" to project.extra["fwaystones_version"] as String,
-)
+val resourceProperties =
+    mapOf(
+        "version" to project.extra["mod_version"] as String,
+        "fabricloader" to project.extra["loader_version"] as String,
+        "fabric_api" to project.extra["fabric_version"] as String,
+        "fabric_language_kotlin" to project.extra["fabric_language_kotlin_version"] as String,
+        "minecraft" to project.extra["minecraft_version"] as String,
+        "java" to project.extra["java_version"] as String,
+        "xaero_minimap" to project.extra["xaero_minimap_version"] as String,
+        "xaero_fairplay" to project.extra["xaero_fairplay_version"] as String,
+        "waystones" to project.extra["waystones_version"] as String,
+        "fwaystones" to project.extra["fwaystones_version"] as String,
+    )
 repositories {
     maven("https://cursemaven.com/")
     exclusiveContent {

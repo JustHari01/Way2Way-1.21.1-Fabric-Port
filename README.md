@@ -35,3 +35,5 @@ The mod id is `way2wayfabric_unofficial`, so it can coexist in an instance with 
 Ported from [lack/way2wayfabric](https://github.com/lack/way2wayfabric), originally written by Jim Ramsay. Original source and icon attribution are retained under the upstream MIT license in [LICENSE](LICENSE).
 
 Source for this port: [JustHari01/Way2Way-1.21.1-Fabric-Port](https://github.com/JustHari01/Way2Way-1.21.1-Fabric-Port).
+
+AI tools assisted with the compatibility port and documentation. The icon is retained from the MIT-licensed upstream project.

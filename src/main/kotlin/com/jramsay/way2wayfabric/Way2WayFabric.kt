@@ -8,8 +8,8 @@ import xaero.common.XaeroMinimapSession
 import xaero.common.minimap.waypoints.Waypoint
 import xaero.common.minimap.waypoints.WaypointSet
 import xaero.common.minimap.waypoints.WaypointsManager
-import xaero.minimap.XaeroMinimap
 import xaero.hud.minimap.waypoint.WaypointColor
+import xaero.minimap.XaeroMinimap
 import java.util.LinkedList
 import java.util.Timer
 import kotlin.concurrent.schedule
@@ -221,13 +221,9 @@ object Way2WayFabric : ModInitializer, IWay2WayHandler {
         var providers = LinkedList<IWaystoneProvider>()
         ensureCompatibleMap()
         if (BlayWaystones.isPresent) {
-            BlayWaystones.register(this)
-            logger.info("Registered with waystones for waypoint sync")
             providers.add(BlayWaystones)
         }
         if (FabricWaystones.isPresent) {
-            FabricWaystones.register(this)
-            logger.info("Registered with FabricWaystones for waypoint sync")
             providers.add(FabricWaystones)
         }
         if (providers.size == 1) {
@@ -238,6 +234,7 @@ object Way2WayFabric : ModInitializer, IWay2WayHandler {
                 it.modIdx = i
             }
         }
+        providers.forEach { it.register(this) }
         logger.info("Way2wayFabric has been initialized for ${providers.size} waystone provider(s)")
     }
 
@@ -272,7 +269,7 @@ object Way2WayFabric : ModInitializer, IWay2WayHandler {
 
             existing.forEach { it.remove() }
 
-            if (changed > 0 || existing.size > 0) {
+            if (changed > 0 || new.isNotEmpty() || existing.size > 0) {
                 logger.info("Synchronized $changed waystone waypoints, added ${new.size} and removed ${existing.size} stale entries")
                 XaeroMinimap.instance.settings.saveAllWaypoints(mgr)
             }
